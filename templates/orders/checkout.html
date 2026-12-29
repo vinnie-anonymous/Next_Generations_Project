@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Checkout | {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <h1 class="mb-4">Checkout</h1>
+
+  <form method="post" id="checkout-form" novalidate>
+    {% csrf_token %}
+    {% include "partials/form_errors.html" %}
+    <div class="row g-4 g-lg-5">
+      <div class="col-lg-7">
+
+        <section class="account-card">
+          <h2 class="h5 mb-3">1. Delivery address</h2>
+          {% if form.saved %}
+          <div class="choice-list">
+            {% for a in form.saved %}
+            <label class="choice">
+              <input class="form-check-input" type="radio" name="address" value="{{ a.pk }}" {% if form.address.value|stringformat:"s" == a.pk|stringformat:"s" %}checked{% endif %}>
+              <span>
+                <strong>{{ a.full_name }}</strong>{% if a.label %} ({{ a.label }}){% endif %}{% if a.is_default %} <span class="tag-default">Default</span>{% endif %}<br>
+                <span class="text-muted small">{{ a.line1 }}{% if a.line2 %}, {{ a.line2 }}{% endif %}, {{ a.city }}{% if a.region %}, {{ a.region }}{% endif %}, {{ a.country }}</span>
+              </span>
+            </label>
+            {% endfor %}
+            <label class="choice">
+              <input class="form-check-input" type="radio" name="address" value="new" {% if form.address.value == "new" %}checked{% endif %}>
+              <span><strong>Use a new address</strong></span>
+            </label>
+          </div>
+          {% for error in form.address.errors %}<div class="field-error"><i class="bi bi-exclamation-circle"></i> {{ error }}</div>{% endfor %}
+          {% else %}
+          <input type="hidden" name="address" value="new">
+          {% endif %}
+
+          <div id="new-address" class="mt-3" {% if form.saved and form.address.value != "new" %}hidden{% endif %}>
+            <div class="row">
+              <div class="col-md-6">{% include "partials/form_field.html" with field=form.full_name %}</div>
+              <div class="col-md-6">{% include "partials/form_field.html" with field=form.phone %}</div>
+              <div class="col-12">{% include "partials/form_field.html" with field=form.line1 %}</div>
+              <div class="col-12">{% include "partials/form_field.html" with field=form.line2 %}</div>
+              <div class="col-md-6">{% include "partials/form_field.html" with field=form.city %}</div>
+              <div class="col-md-6">{% include "partials/form_field.html" with field=form.region %}</div>
+              <div class="col-md-6">{% include "partials/form_field.html" with field=form.postal_code %}</div>
+              <div class="col-md-6">{% include "partials/form_field.html" with field=form.country %}</div>
+            </div>
+            {% include "partials/form_field.html" with field=form.save_address %}
+          </div>
+        </section>
+
+        <section class="account-card">
+          <h2 class="h5 mb-3">2. Shipping method</h2>
+          <div class="choice-list">
+            {% for o in shipping_options %}
+            <label class="choice">
+              <input class="form-check-input" type="radio" name="shipping" value="{{ o.key }}" data-cost="{{ o.cost }}" {% if form.shipping.value == o.key %}checked{% endif %}>
+              <span class="flex-grow-1"><strong>{{ o.label }}</strong><br><span class="text-muted small">{{ o.days }}</span></span>
+              <span class="fw-bold">{% if o.free %}Free{% else %}{{ CURRENCY }}{{ o.cost|floatformat:2 }}{% endif %}</span>
+            </label>
+            {% endfor %}
+          </div>
+        </section>
+
+        <section class="account-card">
+          <h2 class="h5 mb-3">3. Payment</h2>
+          <div class="choice-list">
+            <label class="choice">
+              <input class="form-check-input" type="radio" name="payment" value="cod" {% if form.payment.value == "cod" %}checked{% endif %}>
+              <span><strong>Cash on delivery</strong><br><span class="text-muted small">Pay when your order arrives.</span></span>
+            </label>
+            <label class="choice">
+              <input class="form-check-input" type="radio" name="payment" value="card" {% if form.payment.value == "card" %}checked{% endif %}>
+              <span><strong>Card</strong><br><span class="text-muted small">Test payment. No money is taken.</span></span>
+            </label>
+          </div>
+          <div id="card-fields" class="mt-3" {% if form.payment.value != "card" %}hidden{% endif %}>
+            <p class="small text-muted">Use the test card 4242 4242 4242 4242 with any future expiry date and any 3 digit CVC. The card 4000 0000 0000 0002 is always declined.</p>
+            {% include "partials/form_field.html" with field=form.card_number %}
+            <div class="row">
+              <div class="col-6">{% include "partials/form_field.html" with field=form.card_expiry %}</div>
+              <div class="col-6">{% include "partials/form_field.html" with field=form.card_cvc %}</div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="col-lg-5">
+        <aside class="summary-card summary-sticky">
+          <h2 class="h5 mb-3">Order summary</h2>
+          {% for line in lines %}
+          <div class="cart-line cart-line-compact">
+            <div class="cart-thumb">{% with img=line.image %}{% if img %}<img src="{{ img.image.url }}" alt="">{% else %}<i class="bi bi-image"></i>{% endif %}{% endwith %}</div>
+            <div class="cart-info">
+              <div class="cart-name">{{ line.product.name }}</div>
+              <div class="text-muted small">{% if line.variant.size %}Size {{ line.variant.size }}{% endif %}{% if line.variant.size and line.variant.color %}, {% endif %}{{ line.variant.color }} | Qty {{ line.quantity }}</div>
+            </div>
+            <div class="cart-total">{{ CURRENCY }}{{ line.line_total|floatformat:2 }}</div>
+          </div>
+          {% endfor %}
+          <dl class="summary-rows mt-3">
+            <div><dt>Subtotal</dt><dd>{{ CURRENCY }}{{ summary.subtotal|floatformat:2 }}</dd></div>
+            {% if summary.coupon %}<div><dt>Discount ({{ summary.coupon.code }})</dt><dd>-{{ CURRENCY }}{{ summary.discount|floatformat:2 }}</dd></div>{% endif %}
+            <div><dt>Shipping</dt><dd id="ship-cost">-</dd></div>
+            <div class="total"><dt>Total</dt><dd id="grand-total" data-base="{{ summary.total }}" data-currency="{{ CURRENCY }}">{{ CURRENCY }}{{ summary.total|floatformat:2 }}</dd></div>
+          </dl>
+          <button type="submit" class="btn-ng w-100">Place order</button>
+          <p class="small text-muted mt-3 mb-0">By placing your order you agree to our <a href="{% url 'pages:terms' %}">Terms and Privacy Policy</a>.</p>
+          <a href="{% url 'cart:detail' %}" class="link-underline d-inline-block mt-2">Edit cart</a>
+        </aside>
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}<script src="{% static 'js/checkout.js' %}"></script>{% endblock %}

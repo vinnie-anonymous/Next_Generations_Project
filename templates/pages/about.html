@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}About us | {{ SITE_NAME }}{% endblock %}
+{% block meta_description %}The story and values behind Next Generations.{% endblock %}
+
+{% block content %}
+{% include "partials/page_head.html" with title="About us" %}
+
+<section class="container pb-5">
+  <div class="row g-4 g-lg-5">
+    <div class="col-lg-6">
+      <h2 class="display-title">Clothes, shoes, watches and accessories for every day.</h2>
+    </div>
+    <div class="col-lg-6 prose">
+      <p>{{ SITE_NAME }} is a fashion brand built around a simple idea: good style should be easy to put on and easy to afford. We design and select pieces that work together, so getting dressed takes less thinking and looks better for it.</p>
+      <p>Our range covers clothing for men, women and kids, shoes for work, play and everything between, watches from classic analog to smart, and the accessories that finish an outfit. Everything is shown in plain black, white and gray on this site, so the products are the only colour you see.</p>
+      <p>We keep the shop as simple as the clothes. Clear prices, honest descriptions, a straightforward checkout and a team that answers when you write to us.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-head"><h2>What we stand for</h2></div>
+    <div class="row g-3 g-lg-4">
+      <div class="col-sm-6 col-lg-3"><div class="value-card"><i class="bi bi-patch-check"></i><h3>Quality first</h3><p>Materials and finishing we are happy to put our name on, checked before they leave us.</p></div></div>
+      <div class="col-sm-6 col-lg-3"><div class="value-card"><i class="bi bi-brightness-high"></i><h3>Simple design</h3><p>Clean lines and versatile pieces that mix easily and stay in your wardrobe for years.</p></div></div>
+      <div class="col-sm-6 col-lg-3"><div class="value-card"><i class="bi bi-tag"></i><h3>Fair prices</h3><p>The price you see is the price of the product. Delivery is shown before you pay.</p></div></div>
+      <div class="col-sm-6 col-lg-3"><div class="value-card"><i class="bi bi-chat-heart"></i><h3>Service that cares</h3><p>Easy returns, clear order tracking and real people to talk to when something is not right.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head"><h2>Explore the collection</h2></div>
+    <div class="row g-3">
+      {% for c in categories %}
+      <div class="col-6 col-lg-3"><a class="cat-tile cat-tile-sm" href="{{ c.get_absolute_url }}"><h3>{{ c.name }}</h3></a></div>
+      {% endfor %}
+    </div>
+    <div class="mt-4 d-flex flex-wrap gap-2">
+      <a href="{% url 'catalog:shop' %}" class="btn-ng">Shop all products</a>
+      <a href="{% url 'pages:contact' %}" class="btn-ng-outline">Get in touch</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

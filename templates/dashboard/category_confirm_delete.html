@@ -1,0 +1,25 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}Delete {{ category.name }}{% endblock %}
+
+{% block content %}
+<div class="dash-title"><h1>Delete category</h1></div>
+<div class="panel" style="max-width: 560px;">
+  {% if protected %}
+    <p><strong>{{ category.name }}</strong> is linked from the store menu and can't be deleted. You can hide it instead by editing it.</p>
+  {% elif product_count %}
+    <p><strong>{{ category.name }}</strong> still has {{ product_count }} product{{ product_count|pluralize }}. Move or delete {{ product_count|pluralize:"it,them" }} first.</p>
+    <a class="btn-sm-ng mb-3" href="{% url 'dashboard:product_list' %}?category={{ category.pk }}">See the products</a>
+  {% elif child_count %}
+    <p><strong>{{ category.name }}</strong> has {{ child_count }} sub-categor{{ child_count|pluralize:"y,ies" }}. Delete or move {{ child_count|pluralize:"it,them" }} first.</p>
+  {% else %}
+    <p>Delete <strong>{{ category.name }}</strong>? This can't be undone.</p>
+  {% endif %}
+  <div class="d-flex flex-wrap gap-2">
+    {% if not blocked %}
+    <form method="post">{% csrf_token %}<button type="submit" class="btn-ng">Yes, delete</button></form>
+    {% endif %}
+    <a class="btn-ng-outline" href="{% url 'dashboard:category_list' %}">{% if blocked %}Back{% else %}Cancel{% endif %}</a>
+  </div>
+</div>
+{% endblock %}

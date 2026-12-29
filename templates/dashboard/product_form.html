@@ -1,0 +1,76 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}{% if product %}Edit {{ product.name }}{% else %}Add product{% endif %}{% endblock %}
+
+{% block content %}
+<div class="dash-title">
+  <h1>{% if product %}Edit product{% else %}Add product{% endif %}</h1>
+  <div class="d-flex gap-2">
+    {% if product %}<a class="btn-sm-ng" href="{{ product.get_absolute_url }}" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i> View in shop</a>{% endif %}
+    <a class="btn-sm-ng" href="{% url 'dashboard:product_list' %}"><i class="bi bi-arrow-left"></i> Back</a>
+  </div>
+</div>
+
+<form method="post" enctype="multipart/form-data" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+
+  <div class="panel">
+    <div class="panel-head"><h2>Details</h2></div>
+    <div class="row g-3">
+      <div class="col-md-8">{% include "partials/form_field.html" with field=form.name %}</div>
+      <div class="col-md-4">{% include "partials/form_field.html" with field=form.brand %}</div>
+      <div class="col-md-6">{% include "partials/form_field.html" with field=form.category %}</div>
+      <div class="col-md-3">{% include "partials/form_field.html" with field=form.price %}</div>
+      <div class="col-md-3">{% include "partials/form_field.html" with field=form.sale_price %}</div>
+      <div class="col-12">{% include "partials/form_field.html" with field=form.description %}</div>
+      <div class="col-md-6">{% include "partials/form_field.html" with field=form.is_active %}</div>
+      <div class="col-md-6">{% include "partials/form_field.html" with field=form.is_featured %}</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head"><h2>Sizes, colours and stock</h2></div>
+    <p class="form-note">Each row is one size and colour with its own stock. Customers pick from these on the product page. Leave size or colour empty if it doesn't apply.</p>
+    {{ variants.management_form }}
+    {% if variants.non_form_errors %}<div class="alert alert-danger">{{ variants.non_form_errors }}</div>{% endif %}
+    {% for f in variants %}
+    <div class="formset-row">
+      {% for hidden in f.hidden_fields %}{{ hidden }}{% endfor %}
+      <div class="row g-2 align-items-start">
+        <div class="col-6 col-md-3">{% include "partials/form_field.html" with field=f.size %}</div>
+        <div class="col-6 col-md-3">{% include "partials/form_field.html" with field=f.color %}</div>
+        <div class="col-6 col-md-3">{% include "partials/form_field.html" with field=f.stock %}</div>
+        {% if f.instance.pk %}<div class="col-6 col-md-3 pt-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" name="{{ f.DELETE.html_name }}" id="{{ f.DELETE.id_for_label }}"><label class="form-check-label" for="{{ f.DELETE.id_for_label }}">Remove</label></div></div>{% endif %}
+      </div>
+      {% if f.non_field_errors %}<div class="field-error">{{ f.non_field_errors }}</div>{% endif %}
+    </div>
+    {% endfor %}
+    <p class="form-note mb-0">Need more rows? Save, then edit the product again to get new empty rows.</p>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head"><h2>Images</h2></div>
+    <p class="form-note">JPG, PNG or WebP, up to 5 MB each. The row with the lowest order number is the main image.</p>
+    {{ images.management_form }}
+    {% if images.non_form_errors %}<div class="alert alert-danger">{{ images.non_form_errors }}</div>{% endif %}
+    {% for f in images %}
+    <div class="formset-row">
+      {% for hidden in f.hidden_fields %}{{ hidden }}{% endfor %}
+      <div class="row g-2 align-items-start">
+        {% if f.instance.pk and f.instance.image %}<div class="col-auto"><div class="row-thumb"><img src="{{ f.instance.image.url }}" alt="{{ f.instance.alt }}" width="44" height="55" style="object-fit:cover"></div></div>{% endif %}
+        <div class="col-md-4">{% include "partials/form_field.html" with field=f.image %}</div>
+        <div class="col-md-4">{% include "partials/form_field.html" with field=f.alt %}</div>
+        <div class="col-6 col-md-1">{% include "partials/form_field.html" with field=f.sort_order %}</div>
+        {% if f.instance.pk %}<div class="col-6 col-md-auto pt-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" name="{{ f.DELETE.html_name }}" id="{{ f.DELETE.id_for_label }}"><label class="form-check-label" for="{{ f.DELETE.id_for_label }}">Remove</label></div></div>{% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="d-flex gap-2 mb-5">
+    <button type="submit" class="btn-ng">Save product</button>
+    <a class="btn-ng-outline" href="{% url 'dashboard:product_list' %}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

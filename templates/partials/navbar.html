@@ -1,0 +1,53 @@
+<div class="announce">Free shipping on orders over {{ CURRENCY }}{{ FREE_SHIPPING_THRESHOLD }}</div>
+
+<nav class="navbar navbar-expand-lg ng-navbar sticky-top">
+  <div class="container">
+    <a class="navbar-brand" href="{% url 'pages:home' %}">{{ SITE_NAME }}</a>
+
+    <div class="d-flex align-items-center order-lg-last">
+      <a class="ng-icon-btn" href="{% url 'wishlist:list' %}" aria-label="Wishlist"><i class="bi bi-heart"></i><span class="ng-badge" id="wishlist-count" {% if not wishlist_ids %}hidden{% endif %}>{{ wishlist_ids|length }}</span></a>
+      <a class="ng-icon-btn" href="{% url 'cart:detail' %}" aria-label="Cart"><i class="bi bi-bag"></i><span class="ng-badge" id="cart-count" {% if not cart_count %}hidden{% endif %}>{{ cart_count }}</span></a>
+      {% if user.is_authenticated %}
+      <div class="dropdown">
+        <a class="ng-icon-btn" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Account"><i class="bi bi-person"></i></a>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <li><span class="dropdown-item-text small text-muted">{{ user.email|default:user.username }}</span></li>
+          <li><hr class="dropdown-divider"></li>
+          <li><a class="dropdown-item" href="{% url 'accounts:profile' %}">My profile</a></li>
+          <li><a class="dropdown-item" href="{% url 'orders:list' %}">My orders</a></li>
+          <li><a class="dropdown-item" href="{% url 'wishlist:list' %}">Wishlist</a></li>
+          {% if user.is_staff %}<li><a class="dropdown-item" href="{% url 'dashboard:index' %}">Admin panel</a></li>{% endif %}
+          <li><hr class="dropdown-divider"></li>
+          <li>
+            <form method="post" action="{% url 'accounts:logout' %}">
+              {% csrf_token %}
+              <button type="submit" class="dropdown-item">Log out</button>
+            </form>
+          </li>
+        </ul>
+      </div>
+      {% else %}
+      <a class="ng-icon-btn" href="{% url 'accounts:login' %}" aria-label="Log in"><i class="bi bi-person"></i></a>
+      {% endif %}
+      <button class="navbar-toggler border-0 ms-1" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+        <i class="bi bi-list fs-2"></i>
+      </button>
+    </div>
+
+    <div class="collapse navbar-collapse" id="mainNav">
+      <ul class="navbar-nav mx-lg-auto mb-3 mb-lg-0">
+        <li class="nav-item"><a class="nav-link {% if request.path == '/shop/' %}active{% endif %}" href="/shop/">Shop</a></li>
+        <li class="nav-item"><a class="nav-link {% if request.path == '/clothing/' %}active{% endif %}" href="/clothing/">Clothing</a></li>
+        <li class="nav-item"><a class="nav-link {% if request.path == '/shoes/' %}active{% endif %}" href="/shoes/">Shoes</a></li>
+        <li class="nav-item"><a class="nav-link {% if request.path == '/watches/' %}active{% endif %}" href="/watches/">Watches</a></li>
+        <li class="nav-item"><a class="nav-link {% if request.path == '/accessories/' %}active{% endif %}" href="/accessories/">Accessories</a></li>
+      </ul>
+      <form class="ng-search tw-w-full lg:tw-w-auto" action="/search/" method="get" role="search">
+        <div class="input-group">
+          <input class="form-control" type="search" name="q" placeholder="Search products" aria-label="Search products">
+          <button class="btn btn-dark" type="submit" aria-label="Search"><i class="bi bi-search"></i></button>
+        </div>
+      </form>
+    </div>
+  </div>
+</nav>

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Contact us | {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+{% include "partials/page_head.html" with title="Contact us" intro="Questions about an order, a product or a return? Send us a message and we will get back to you." %}
+
+<div class="container pb-5">
+  <div class="row g-4 g-lg-5">
+    <div class="col-lg-7">
+      <form method="post" class="account-card" novalidate>
+        {% csrf_token %}
+        {% include "partials/form_errors.html" %}
+        <div class="row">
+          <div class="col-md-6">{% include "partials/form_field.html" with field=form.name %}</div>
+          <div class="col-md-6">{% include "partials/form_field.html" with field=form.email %}</div>
+        </div>
+        {% include "partials/form_field.html" with field=form.subject %}
+        {% include "partials/form_field.html" with field=form.message %}
+        <div class="visually-hidden" aria-hidden="true">{{ form.website.label_tag }} {{ form.website }}</div>
+        <button type="submit" class="btn-ng">Send message</button>
+      </form>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="contact-list">
+        <div><i class="bi bi-geo-alt"></i><div><h2>Visit us</h2><address class="mb-0">{% for line in STORE.address %}{{ line }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</address></div></div>
+        <div><i class="bi bi-telephone"></i><div><h2>Call us</h2><a href="tel:{{ STORE.phone|cut:' ' }}">{{ STORE.phone }}</a></div></div>
+        <div><i class="bi bi-envelope"></i><div><h2>Email us</h2><a href="mailto:{{ STORE.email }}">{{ STORE.email }}</a></div></div>
+        <div><i class="bi bi-clock"></i><div><h2>Opening hours</h2><span>{{ STORE.hours }}</span></div></div>
+      </div>
+      <p class="small text-muted mt-3">Looking for a quick answer? Try our <a href="{% url 'pages:faq' %}">FAQ</a>.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}

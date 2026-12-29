@@ -1,0 +1,16 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}Delete {{ product.name }}{% endblock %}
+
+{% block content %}
+<div class="dash-title"><h1>Delete product</h1></div>
+<div class="panel" style="max-width: 560px;">
+  <p>Delete <strong>{{ product.name }}</strong> permanently? Its images and variants are removed too.</p>
+  <p class="form-note">Past orders keep their own copy of the name, size and price, so order history is not affected. If you only want to stop selling it, hide it from the shop instead.</p>
+  <form method="post" class="d-flex flex-wrap gap-2">
+    {% csrf_token %}
+    <button type="submit" class="btn-ng">Yes, delete</button>
+    <a class="btn-ng-outline" href="{% url 'dashboard:product_list' %}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

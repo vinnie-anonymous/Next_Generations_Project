@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Wishlist | {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <h1 class="mb-4">My account</h1>
+  <div class="row g-4">
+    <div class="col-lg-3">{% include "accounts/_nav.html" %}</div>
+    <div class="col-lg-9">
+      <h2 class="h5 mb-4">Wishlist</h2>
+      {% if products %}
+      <div class="row g-3 g-lg-4">
+        {% for p in products %}<div class="col-6 col-md-4 wishlist-item">{% include "partials/product_card.html" with p=p %}</div>{% endfor %}
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <i class="bi bi-heart fs-1"></i>
+        <h2 class="h4 mt-2">Nothing saved yet</h2>
+        <p class="text-muted">Tap the heart on any product to keep it here for later.</p>
+        <a href="{% url 'catalog:shop' %}" class="btn-ng">Browse products</a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

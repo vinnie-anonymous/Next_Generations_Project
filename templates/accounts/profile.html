@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}My profile | {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <h1 class="mb-4">My account</h1>
+  <div class="row g-4">
+    <div class="col-lg-3">{% include "accounts/_nav.html" %}</div>
+
+    <div class="col-lg-9">
+      <section class="account-card">
+        <h2 class="h5 mb-4">Personal details</h2>
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% include "partials/form_errors.html" %}
+          <div class="row">
+            <div class="col-md-6">{% include "partials/form_field.html" with field=form.first_name %}</div>
+            <div class="col-md-6">{% include "partials/form_field.html" with field=form.last_name %}</div>
+            <div class="col-md-6">{% include "partials/form_field.html" with field=form.email %}</div>
+            <div class="col-md-6">{% include "partials/form_field.html" with field=form.phone %}</div>
+          </div>
+          <button type="submit" class="btn-ng">Save changes</button>
+        </form>
+      </section>
+
+      <section class="account-card">
+        <div class="d-flex justify-content-between align-items-center mb-4 gap-3">
+          <h2 class="h5 mb-0">Saved addresses</h2>
+          <a href="{% url 'accounts:address_add' %}" class="btn-ng-outline">Add address</a>
+        </div>
+        {% for a in addresses %}
+        <div class="address-card">
+          <div class="d-flex justify-content-between align-items-start gap-3">
+            <div>
+              <div class="fw-bold">{{ a.full_name }}{% if a.label %} <span class="text-muted fw-normal">({{ a.label }})</span>{% endif %}</div>
+              <address class="mb-0 text-muted small">
+                {{ a.line1 }}{% if a.line2 %}, {{ a.line2 }}{% endif %}<br>
+                {{ a.city }}{% if a.region %}, {{ a.region }}{% endif %} {{ a.postal_code }}<br>
+                {{ a.country }}<br>{{ a.phone }}
+              </address>
+            </div>
+            {% if a.is_default %}<span class="tag-default">Default</span>{% endif %}
+          </div>
+          <div class="address-actions">
+            <a href="{% url 'accounts:address_edit' a.pk %}">Edit</a>
+            {% if not a.is_default %}
+            <form method="post" action="{% url 'accounts:address_default' a.pk %}">{% csrf_token %}<button type="submit">Set as default</button></form>
+            {% endif %}
+            <form method="post" action="{% url 'accounts:address_delete' a.pk %}" onsubmit="return confirm('Remove this address?');">{% csrf_token %}<button type="submit">Delete</button></form>
+          </div>
+        </div>
+        {% empty %}
+        <p class="text-muted mb-0">You haven't saved an address yet.</p>
+        {% endfor %}
+      </section>
+
+      <section class="account-card">
+        <h2 class="h5 mb-2">Password</h2>
+        <p class="text-muted">Use a strong password you don't use anywhere else.</p>
+        <a href="{% url 'accounts:password_change' %}" class="btn-ng-outline">Change password</a>
+      </section>
+    </div>
+  </div>
+</div>
+{% endblock %}

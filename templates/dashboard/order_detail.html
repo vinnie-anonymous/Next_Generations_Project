@@ -1,0 +1,106 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}Order {{ order.number }}{% endblock %}
+
+{% block content %}
+<div class="dash-title">
+  <div>
+    <h1>{{ order.number }}</h1>
+    <div class="form-note mt-1">Placed {{ order.created_at|date:"j M Y, H:i" }}</div>
+  </div>
+  <div class="d-flex align-items-center gap-2">
+    <span class="status status-{{ order.status }}">{{ order.get_status_display }}</span>
+    <a class="btn-sm-ng" href="{% url 'dashboard:order_list' %}"><i class="bi bi-arrow-left"></i> All orders</a>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="panel panel-flush">
+      <div class="panel-head"><h2>Items ({{ order.item_count }})</h2></div>
+      <div class="table-responsive">
+        <table class="table table-dash">
+          <thead><tr><th>Product</th><th class="num">Price</th><th class="num">Qty</th><th class="num">Total</th></tr></thead>
+          <tbody>
+            {% for item in order.items.all %}
+            <tr>
+              <td>
+                {% if item.product %}<a href="{% url 'dashboard:product_edit' item.product.pk %}">{{ item.name }}</a>{% else %}{{ item.name }} <span class="form-note">(deleted)</span>{% endif %}
+                {% if item.size or item.color %}<div class="form-note">{{ item.size }}{% if item.size and item.color %} / {% endif %}{{ item.color }}</div>{% endif %}
+              </td>
+              <td class="num">{{ CURRENCY }}{{ item.unit_price }}</td>
+              <td class="num">{{ item.quantity }}</td>
+              <td class="num">{{ CURRENCY }}{{ item.line_total }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="p-3 border-top">
+        <dl class="kv" style="max-width: 340px; margin-left: auto; grid-template-columns: 1fr auto;">
+          <dt>Subtotal</dt><dd class="text-end">{{ CURRENCY }}{{ order.subtotal }}</dd>
+          {% if order.discount %}<dt>Discount{% if order.coupon_code %} ({{ order.coupon_code }}){% endif %}</dt><dd class="text-end">-{{ CURRENCY }}{{ order.discount }}</dd>{% endif %}
+          <dt>{{ order.shipping_label }}</dt><dd class="text-end">{% if order.shipping_cost %}{{ CURRENCY }}{{ order.shipping_cost }}{% else %}Free{% endif %}</dd>
+          <dt class="text-dark">Total</dt><dd class="text-end fw-bold">{{ CURRENCY }}{{ order.total }}</dd>
+        </dl>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2>History</h2></div>
+      <ul class="timeline">
+        {% for event in order.events.all %}
+        <li><strong>{{ event.get_status_display }}</strong>{% if event.note %} <span class="text-muted">&middot; {{ event.note }}</span>{% endif %}<span class="when">{{ event.created_at|date:"j M Y, H:i" }}</span></li>
+        {% empty %}<li class="text-muted">No history recorded.</li>{% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="panel">
+      <div class="panel-head"><h2>Update status</h2></div>
+      {% if can_update %}
+      <form method="post" action="{% url 'dashboard:order_status' order.number %}">
+        {% csrf_token %}
+        {% include "partials/form_field.html" with field=form.status %}
+        {% include "partials/form_field.html" with field=form.note %}
+        <button type="submit" class="btn-ng w-100">Update order</button>
+      </form>
+      <p class="form-note mt-3 mb-0">Orders move forward only. Cancelling returns the items to stock{% if order.payment_status == 'paid' %} and marks the payment as refunded{% endif %}. Cash orders are marked paid when delivered.</p>
+      {% else %}
+      <p class="mb-0 text-muted">This order is {{ order.get_status_display|lower }}, so its status can no longer be changed.</p>
+      {% endif %}
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2>Customer</h2></div>
+      <dl class="kv">
+        <dt>Name</dt><dd>{{ order.full_name }}</dd>
+        <dt>Email</dt><dd>{{ order.email|default:"-" }}</dd>
+        <dt>Phone</dt><dd>{{ order.phone }}</dd>
+        <dt>Account</dt><dd>{% if order.user %}<a href="{% url 'dashboard:user_detail' order.user.pk %}">View account</a>{% else %}Deleted account{% endif %}</dd>
+      </dl>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2>Delivery</h2></div>
+      <address class="mb-3" style="font-style: normal;">
+        {{ order.line1 }}<br>{% if order.line2 %}{{ order.line2 }}<br>{% endif %}
+        {{ order.city }}{% if order.region %}, {{ order.region }}{% endif %} {{ order.postal_code }}<br>{{ order.country }}
+      </address>
+      <dl class="kv">
+        <dt>Method</dt><dd>{{ order.shipping_label }}</dd>
+        {% if order.estimated_delivery %}<dt>Estimated</dt><dd>{{ order.estimated_delivery|date:"j M Y" }}</dd>{% endif %}
+      </dl>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2>Payment</h2></div>
+      <dl class="kv">
+        <dt>Method</dt><dd>{{ order.get_payment_method_display }}{% if order.card_last4 %} (&bull;&bull;&bull;&bull; {{ order.card_last4 }}){% endif %}</dd>
+        <dt>Status</dt><dd><span class="status status-{{ order.payment_status }}">{{ order.get_payment_status_display }}</span></dd>
+      </dl>
+    </div>
+  </div>
+</div>
+{% endblock %}

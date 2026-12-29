@@ -1,0 +1,19 @@
+{# Usage: {% include "partials/product_card.html" with p=product %} #}
+<article class="product-card">
+  <div class="thumb">
+    <a class="thumb-link" href="{{ p.get_absolute_url }}" aria-label="{{ p.name }}">
+      {% with img=p.main_image %}{% if img %}<img src="{{ img.image.url }}" alt="{{ img.alt|default:p.name }}" loading="lazy">{% else %}<i class="bi bi-image"></i>{% endif %}{% endwith %}
+    </a>
+    {% with badge=p.badge %}{% if badge %}<span class="tag">{{ badge }}</span>{% endif %}{% endwith %}
+    <form class="wish-form" method="post" action="{% url 'wishlist:toggle' p.id %}">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <button type="submit" class="wish" aria-label="Save {{ p.name }} to wishlist"><i class="bi {% if p.id in wishlist_ids %}bi-heart-fill{% else %}bi-heart{% endif %}"></i></button>
+    </form>
+  </div>
+  <a class="info" href="{{ p.get_absolute_url }}">
+    <div class="name">{{ p.name }}</div>
+    <div class="cat">{{ p.category.name }}</div>
+    <div class="price">{{ CURRENCY }}{{ p.current_price|floatformat:2 }}{% if p.on_sale %}<span class="old">{{ CURRENCY }}{{ p.price|floatformat:2 }}</span>{% endif %}</div>
+  </a>
+</article>

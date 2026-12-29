@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Order {{ order.number }} | {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <h1 class="mb-4">My account</h1>
+  <div class="row g-4">
+    <div class="col-lg-3">{% include "accounts/_nav.html" %}</div>
+    <div class="col-lg-9">
+      <nav aria-label="Breadcrumb"><ol class="breadcrumb mb-3">
+        <li class="breadcrumb-item"><a href="{% url 'orders:list' %}">My orders</a></li>
+        <li class="breadcrumb-item active">{{ order.number }}</li>
+      </ol></nav>
+
+      <section class="account-card">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+          <div>
+            <h2 class="h5 mb-1">Order {{ order.number }}</h2>
+            <div class="text-muted small">Placed {{ order.created_at|date:"j F Y, H:i" }}</div>
+          </div>
+          <span class="status status-{{ order.status }}">{{ order.get_status_display }}</span>
+        </div>
+
+        {% if order.status == "cancelled" %}
+        <div class="alert mt-4 mb-0" role="status">This order was cancelled.{% if order.payment_status == "refunded" %} Your payment was refunded.{% endif %}</div>
+        {% else %}
+        <ol class="tracker" aria-label="Order progress">
+          {% for step in steps %}
+          <li class="{{ step.state }}"{% if step.state == "current" %} aria-current="step"{% endif %}>
+            <span class="dot">{% if step.state == "done" %}<i class="bi bi-check"></i>{% endif %}</span>
+            <div class="t-text">
+              <div class="t-label">{{ step.label }}</div>
+              <div class="t-date">{% if step.date %}{{ step.date|date:"j M, H:i" }}{% else %}&nbsp;{% endif %}</div>
+            </div>
+          </li>
+          {% endfor %}
+        </ol>
+        {% if order.estimated_delivery and order.status != "delivered" %}
+        <p class="mb-0 small">Estimated delivery by <strong>{{ order.estimated_delivery|date:"l, j F Y" }}</strong></p>
+        {% endif %}
+        {% endif %}
+      </section>
+
+      {% include "orders/_order_items.html" %}
+      {% include "orders/_order_info.html" %}
+
+      {% if order.is_cancellable %}
+      <form method="post" action="{% url 'orders:cancel' order.number %}" onsubmit="return confirm('Cancel this order?');">
+        {% csrf_token %}
+        <button type="submit" class="btn-ng-outline">Cancel order</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,20 @@
+<section class="account-card">
+  <h2 class="h5 mb-3">Items</h2>
+  {% for item in order.items.all %}
+  <div class="cart-line cart-line-compact">
+    <div class="cart-thumb">{% with img=item.product.main_image %}{% if img %}<img src="{{ img.image.url }}" alt="">{% else %}<i class="bi bi-image"></i>{% endif %}{% endwith %}</div>
+    <div class="cart-info">
+      <div class="cart-name">{{ item.name }}</div>
+      <div class="text-muted small">{% if item.size %}Size {{ item.size }}{% endif %}{% if item.size and item.color %}, {% endif %}{{ item.color }}</div>
+      <div class="text-muted small">Qty {{ item.quantity }} at {{ CURRENCY }}{{ item.unit_price|floatformat:2 }}</div>
+    </div>
+    <div class="cart-total">{{ CURRENCY }}{{ item.line_total|floatformat:2 }}</div>
+  </div>
+  {% endfor %}
+  <dl class="summary-rows mt-3 mb-0">
+    <div><dt>Subtotal</dt><dd>{{ CURRENCY }}{{ order.subtotal|floatformat:2 }}</dd></div>
+    {% if order.discount %}<div><dt>Discount{% if order.coupon_code %} ({{ order.coupon_code }}){% endif %}</dt><dd>-{{ CURRENCY }}{{ order.discount|floatformat:2 }}</dd></div>{% endif %}
+    <div><dt>Shipping ({{ order.shipping_label }})</dt><dd>{% if order.shipping_cost %}{{ CURRENCY }}{{ order.shipping_cost|floatformat:2 }}{% else %}Free{% endif %}</dd></div>
+    <div class="total"><dt>Total</dt><dd>{{ CURRENCY }}{{ order.total|floatformat:2 }}</dd></div>
+  </dl>
+</section>

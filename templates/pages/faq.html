@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}FAQ | {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+{% include "partials/page_head.html" with title="Frequently asked questions" intro="Quick answers about orders, delivery, payment, returns and your account." %}
+
+<div class="container pb-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-9">
+      {% for group_name, items in groups %}
+      <h2 class="h5 faq-group">{{ group_name }}</h2>
+      <div class="accordion accordion-flush mb-4" id="faq-{{ forloop.counter }}">
+        {% for question, answer in items %}
+        <div class="accordion-item">
+          <h3 class="accordion-header">
+            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq-{{ forloop.parentloop.counter }}-{{ forloop.counter }}" aria-expanded="false" aria-controls="faq-{{ forloop.parentloop.counter }}-{{ forloop.counter }}">{{ question }}</button>
+          </h3>
+          <div id="faq-{{ forloop.parentloop.counter }}-{{ forloop.counter }}" class="accordion-collapse collapse" data-bs-parent="#faq-{{ forloop.parentloop.counter }}">
+            <div class="accordion-body">{{ answer }}</div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% endfor %}
+
+      <div class="account-card text-center mt-5 mb-0">
+        <h2 class="h5">Still need help?</h2>
+        <p class="text-muted">Our team is happy to answer anything that is not covered here.</p>
+        <a href="{% url 'pages:contact' %}" class="btn-ng">Contact us</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Your cart | {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <h1 class="mb-4">Your cart</h1>
+
+  {% if lines %}
+  {% if summary.notice %}<div class="alert" role="alert">{{ summary.notice }}</div>{% endif %}
+  <div class="row g-4 g-lg-5">
+    <div class="col-lg-8">
+      <div class="cart-lines">
+        {% for line in lines %}
+        <div class="cart-line">
+          <a class="cart-thumb" href="{{ line.product.get_absolute_url }}">
+            {% with img=line.image %}{% if img %}<img src="{{ img.image.url }}" alt="{{ line.product.name }}">{% else %}<i class="bi bi-image"></i>{% endif %}{% endwith %}
+          </a>
+          <div class="cart-info">
+            <a class="cart-name" href="{{ line.product.get_absolute_url }}">{{ line.product.name }}</a>
+            <div class="text-muted small">{% if line.variant.size %}Size {{ line.variant.size }}{% endif %}{% if line.variant.size and line.variant.color %}, {% endif %}{{ line.variant.color }}</div>
+            <div class="small">{{ CURRENCY }}{{ line.unit_price|floatformat:2 }}</div>
+            <div class="cart-actions">
+              <form method="post" action="{% url 'cart:update' line.variant.pk %}" class="d-inline-flex align-items-center gap-2">
+                {% csrf_token %}
+                <label class="visually-hidden" for="qty-{{ line.variant.pk }}">Quantity</label>
+                <input id="qty-{{ line.variant.pk }}" type="number" name="quantity" value="{{ line.quantity }}" min="1" max="{{ line.max_qty }}" class="form-control form-control-sm cart-qty">
+                <button type="submit" class="link-button">Update</button>
+              </form>
+              <form method="post" action="{% url 'cart:remove' line.variant.pk %}">{% csrf_token %}<button type="submit" class="link-button">Remove</button></form>
+            </div>
+          </div>
+          <div class="cart-total">{{ CURRENCY }}{{ line.line_total|floatformat:2 }}</div>
+        </div>
+        {% endfor %}
+      </div>
+      <a href="{% url 'catalog:shop' %}" class="link-underline d-inline-block mt-3"><i class="bi bi-arrow-left"></i> Continue shopping</a>
+    </div>
+
+    <div class="col-lg-4">
+      <aside class="summary-card">
+        <h2 class="h5 mb-3">Order summary</h2>
+        <dl class="summary-rows">
+          <div><dt>Subtotal</dt><dd>{{ CURRENCY }}{{ summary.subtotal|floatformat:2 }}</dd></div>
+          {% if summary.coupon %}<div><dt>Discount ({{ summary.coupon.code }})</dt><dd>-{{ CURRENCY }}{{ summary.discount|floatformat:2 }}</dd></div>{% endif %}
+          <div><dt>Shipping</dt><dd class="text-muted">At checkout</dd></div>
+          <div class="total"><dt>Total</dt><dd>{{ CURRENCY }}{{ summary.total|floatformat:2 }}</dd></div>
+        </dl>
+        {% if free_ship_remaining > 0 %}
+        <p class="small text-muted">Add {{ CURRENCY }}{{ free_ship_remaining|floatformat:2 }} more for free standard delivery.</p>
+        {% else %}
+        <p class="small mb-3"><i class="bi bi-check2"></i> You've unlocked free standard delivery.</p>
+        {% endif %}
+
+        {% if summary.coupon %}
+        <div class="coupon-applied">
+          <span><i class="bi bi-tag"></i> {{ summary.coupon.code }} applied</span>
+          <form method="post" action="{% url 'cart:coupon_remove' %}">{% csrf_token %}<button type="submit" class="link-button">Remove</button></form>
+        </div>
+        {% else %}
+        <form method="post" action="{% url 'cart:coupon_apply' %}" class="d-flex gap-2 mb-3">
+          {% csrf_token %}
+          <label class="visually-hidden" for="coupon-code">Coupon code</label>
+          <input id="coupon-code" type="text" name="code" class="form-control" placeholder="Coupon code" autocomplete="off">
+          <button type="submit" class="btn-ng-outline flex-shrink-0">Apply</button>
+        </form>
+        {% endif %}
+
+        <a href="{% url 'orders:checkout' %}" class="btn-ng w-100">Checkout</a>
+      </aside>
+    </div>
+  </div>
+
+  {% else %}
+  <div class="empty-state">
+    <i class="bi bi-bag fs-1"></i>
+    <h2 class="h4 mt-2">Your cart is empty</h2>
+    <p class="text-muted">Find something you like and it will show up here.</p>
+    <a href="{% url 'catalog:shop' %}" class="btn-ng">Start shopping</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

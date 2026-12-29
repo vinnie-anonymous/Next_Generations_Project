@@ -1,0 +1,39 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}Categories{% endblock %}
+
+{% block content %}
+<div class="dash-title">
+  <h1>Categories</h1>
+  <a class="btn-sm-ng" href="{% url 'dashboard:category_add' %}"><i class="bi bi-plus-lg"></i> Add category</a>
+</div>
+
+<div class="panel panel-flush">
+  <div class="table-responsive">
+    <table class="table table-dash">
+      <thead><tr><th>Name</th><th class="num">Products</th><th>Order</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        {% for row in rows %}
+        <tr>
+          <td><a href="{% url 'dashboard:category_edit' row.obj.pk %}">{{ row.obj.name }}</a>{% if row.protected %} <span class="form-note"><i class="bi bi-lock" title="Linked from the store menu"></i></span>{% endif %}</td>
+          <td class="num"><a href="{% url 'dashboard:product_list' %}?category={{ row.obj.pk }}">{{ row.products }}</a></td>
+          <td>{{ row.obj.sort_order }}</td>
+          <td><span class="status {% if row.obj.is_active %}status-active{% else %}status-hidden{% endif %}">{% if row.obj.is_active %}Visible{% else %}Hidden{% endif %}</span></td>
+          <td class="num"><a class="btn-sm-ng" href="{% url 'dashboard:category_edit' row.obj.pk %}">Edit</a>{% if not row.protected %} <a class="btn-sm-ng danger" href="{% url 'dashboard:category_delete' row.obj.pk %}">Delete</a>{% endif %}</td>
+        </tr>
+        {% for child in row.children %}
+        <tr class="tree-child">
+          <td><i class="bi bi-arrow-return-right text-muted"></i> <a href="{% url 'dashboard:category_edit' child.obj.pk %}">{{ child.obj.name }}</a></td>
+          <td class="num"><a href="{% url 'dashboard:product_list' %}?category={{ child.obj.pk }}">{{ child.products }}</a></td>
+          <td>{{ child.obj.sort_order }}</td>
+          <td><span class="status {% if child.obj.is_active %}status-active{% else %}status-hidden{% endif %}">{% if child.obj.is_active %}Visible{% else %}Hidden{% endif %}</span></td>
+          <td class="num"><a class="btn-sm-ng" href="{% url 'dashboard:category_edit' child.obj.pk %}">Edit</a> <a class="btn-sm-ng danger" href="{% url 'dashboard:category_delete' child.obj.pk %}">Delete</a></td>
+        </tr>
+        {% endfor %}
+        {% empty %}<tr><td colspan="5" class="empty-row">No categories yet.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+<p class="form-note"><i class="bi bi-lock"></i> The four main categories are linked from the store menu, so they can be edited but not deleted.</p>
+{% endblock %}

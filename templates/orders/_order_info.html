@@ -1,0 +1,22 @@
+<section class="account-card">
+  <div class="row g-4">
+    <div class="col-md-6">
+      <h2 class="h6 mb-2">Delivery address</h2>
+      <address class="mb-0 text-muted small" style="line-height: 1.7;">
+        {{ order.full_name }}<br>
+        {{ order.line1 }}{% if order.line2 %}, {{ order.line2 }}{% endif %}<br>
+        {{ order.city }}{% if order.region %}, {{ order.region }}{% endif %} {{ order.postal_code }}<br>
+        {{ order.country }}<br>{{ order.phone }}
+      </address>
+    </div>
+    <div class="col-md-6">
+      <h2 class="h6 mb-2">Payment</h2>
+      <p class="mb-1 text-muted small">
+        {% if order.payment_method == "card" %}Card ending {{ order.card_last4 }} (test payment){% else %}Cash on delivery{% endif %}
+      </p>
+      <p class="mb-3 small"><span class="status status-{{ order.payment_status }}">{{ order.get_payment_status_display }}</span></p>
+      <h2 class="h6 mb-2">Delivery</h2>
+      <p class="mb-0 text-muted small">{{ order.shipping_label }}{% if order.estimated_delivery %}<br>Estimated by {{ order.estimated_delivery|date:"l, j F Y" }}{% endif %}</p>
+    </div>
+  </div>
+</section>

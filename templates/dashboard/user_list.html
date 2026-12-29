@@ -1,0 +1,49 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}Users{% endblock %}
+
+{% block content %}
+<div class="dash-title"><h1>Users</h1></div>
+
+<form class="panel filters" method="get">
+  <div class="grow"><label for="f-q">Search</label><input id="f-q" class="form-control" type="search" name="q" value="{{ filters.q }}" placeholder="Name or email"></div>
+  <div><label for="f-role">Role</label>
+    <select id="f-role" class="form-select" name="role">
+      <option value="">Everyone</option>
+      <option value="customers" {% if filters.role == "customers" %}selected{% endif %}>Customers</option>
+      <option value="staff" {% if filters.role == "staff" %}selected{% endif %}>Staff</option>
+    </select></div>
+  <div><label for="f-state">Account</label>
+    <select id="f-state" class="form-select" name="state">
+      <option value="">All</option>
+      <option value="active" {% if filters.state == "active" %}selected{% endif %}>Active</option>
+      <option value="inactive" {% if filters.state == "inactive" %}selected{% endif %}>Deactivated</option>
+    </select></div>
+  <div class="d-flex gap-2">
+    <button class="btn btn-dark" type="submit">Filter</button>
+    {% if has_filters %}<a class="btn btn-outline-dark" href="{% url 'dashboard:user_list' %}">Reset</a>{% endif %}
+  </div>
+</form>
+
+<div class="panel panel-flush">
+  <div class="table-responsive">
+    <table class="table table-dash">
+      <thead><tr><th>User</th><th>Role</th><th>Joined</th><th class="num">Orders</th><th class="num">Spent</th><th>Account</th><th></th></tr></thead>
+      <tbody>
+        {% for u in page_obj %}
+        <tr>
+          <td><a href="{% url 'dashboard:user_detail' u.pk %}">{{ u.get_full_name|default:u.username }}</a><div class="form-note">{{ u.email }}</div></td>
+          <td>{% if u.is_superuser %}Superuser{% elif u.is_staff %}Staff{% else %}Customer{% endif %}</td>
+          <td>{{ u.date_joined|date:"j M Y" }}</td>
+          <td class="num">{{ u.order_count }}</td>
+          <td class="num">{{ CURRENCY }}{{ u.spent|default:0|floatformat:2 }}</td>
+          <td><span class="status {% if u.is_active %}status-active{% else %}status-hidden{% endif %}">{% if u.is_active %}Active{% else %}Deactivated{% endif %}</span></td>
+          <td class="num"><a class="btn-sm-ng" href="{% url 'dashboard:user_detail' u.pk %}">View</a></td>
+        </tr>
+        {% empty %}<tr><td colspan="7" class="empty-row">No users found.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% include "dashboard/_pagination.html" %}
+{% endblock %}

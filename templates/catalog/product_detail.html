@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ product.name }} | {{ SITE_NAME }}{% endblock %}
+{% block meta_description %}{{ product.description|truncatechars:150 }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <nav aria-label="Breadcrumb">
+    <ol class="breadcrumb mb-4">
+      <li class="breadcrumb-item"><a href="{% url 'pages:home' %}">Home</a></li>
+      {% if product.category.parent %}<li class="breadcrumb-item"><a href="{{ product.category.parent.get_absolute_url }}">{{ product.category.parent.name }}</a></li>{% endif %}
+      <li class="breadcrumb-item"><a href="{{ product.category.get_absolute_url }}">{{ product.category.name }}</a></li>
+      <li class="breadcrumb-item active" aria-current="page">{{ product.name }}</li>
+    </ol>
+  </nav>
+
+  <div class="row g-4 g-lg-5">
+    <!-- Gallery -->
+    <div class="col-lg-7">
+      <div class="row g-3">
+        <div class="col-md-10 order-md-2">
+          <div class="gallery-main">
+            {% if images %}<img id="main-image" src="{{ images.0.image.url }}" alt="{{ images.0.alt|default:product.name }}">{% else %}<i class="bi bi-image"></i>{% endif %}
+          </div>
+        </div>
+        {% if images|length > 1 %}
+        <div class="col-md-2 order-md-1">
+          <div class="d-flex flex-md-column gap-2">
+            {% for img in images %}
+            <button type="button" class="thumb-btn{% if forloop.first %} active{% endif %}" data-src="{{ img.image.url }}" aria-label="Show image {{ forloop.counter }}">
+              <img src="{{ img.image.url }}" alt="">
+            </button>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Details -->
+    <div class="col-lg-5">
+      <a class="small text-muted" href="{{ product.category.get_absolute_url }}">{{ product.category.name }}</a>
+      <h1 class="h2 mt-1 mb-1">{{ product.name }}</h1>
+      {% if product.brand %}<p class="text-muted mb-3">{{ product.brand }}</p>{% endif %}
+      <p class="detail-price mb-4">
+        {{ CURRENCY }}{{ product.current_price|floatformat:2 }}
+        {% if product.on_sale %}<span class="old">{{ CURRENCY }}{{ product.price|floatformat:2 }}</span><span class="save">Save {{ product.discount_percent }}%</span>{% endif %}
+      </p>
+
+      <form id="buy-form" method="post" action="{% url 'cart:add' %}" data-has-size="{% if sizes %}1{% else %}0{% endif %}" data-has-color="{% if colors %}1{% else %}0{% endif %}">
+        {% csrf_token %}
+        <input type="hidden" name="product_id" value="{{ product.id }}">
+        <input type="hidden" name="variant_id" value="">
+
+        {% if sizes %}
+        <fieldset class="mb-4">
+          <legend class="option-label">Size</legend>
+          <div class="d-flex flex-wrap gap-2">
+            {% for s in sizes %}
+            <div><input type="radio" class="btn-check" name="size" id="size-{{ forloop.counter }}" value="{{ s }}"><label class="chip" for="size-{{ forloop.counter }}">{{ s }}</label></div>
+            {% endfor %}
+          </div>
+        </fieldset>
+        {% endif %}
+
+        {% if colors %}
+        <fieldset class="mb-4">
+          <legend class="option-label">Colour</legend>
+          <div class="d-flex flex-wrap gap-2">
+            {% for c in colors %}
+            <div><input type="radio" class="btn-check" name="color" id="color-{{ forloop.counter }}" value="{{ c }}"><label class="chip" for="color-{{ forloop.counter }}">{{ c }}</label></div>
+            {% endfor %}
+          </div>
+        </fieldset>
+        {% endif %}
+
+        <div class="mb-2">
+          <label class="option-label" for="quantity">Quantity</label>
+          <div class="qty">
+            <button type="button" data-step="-1" aria-label="Decrease quantity"><i class="bi bi-dash"></i></button>
+            <input type="number" id="quantity" name="quantity" value="1" min="1" max="10">
+            <button type="button" data-step="1" aria-label="Increase quantity"><i class="bi bi-plus"></i></button>
+          </div>
+        </div>
+        <p id="stock-msg" class="small text-muted mb-4" aria-live="polite"></p>
+
+        <button type="submit" id="add-btn" class="btn-ng w-100" disabled>Add to cart</button>
+      </form>
+
+      <form class="wish-form mt-2" method="post" action="{% url 'wishlist:toggle' product.id %}" data-label-on="Saved to wishlist" data-label-off="Add to wishlist">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <button type="submit" class="btn-ng-outline w-100"><i class="bi {% if product.id in wishlist_ids %}bi-heart-fill{% else %}bi-heart{% endif %}"></i> <span class="label">{% if product.id in wishlist_ids %}Saved to wishlist{% else %}Add to wishlist{% endif %}</span></button>
+      </form>
+
+      <ul class="detail-notes">
+        <li><i class="bi bi-truck"></i> Free shipping on orders over {{ CURRENCY }}{{ FREE_SHIPPING_THRESHOLD }}</li>
+        <li><i class="bi bi-arrow-repeat"></i> Easy returns. See our returns policy.</li>
+      </ul>
+    </div>
+  </div>
+
+  <section class="detail-section">
+    <h2 class="h4">Description</h2>
+    <p class="mb-0" style="max-width: 70ch;">{{ product.description|linebreaksbr|default:"No description yet." }}</p>
+  </section>
+
+  <section class="detail-section">
+    <h2 class="h4">Reviews{% if review_count %} <span class="text-muted fs-6">({{ review_count }})</span>{% endif %}</h2>
+    {% if review_count %}
+    <p class="mb-4"><strong>{{ average_rating|floatformat:1 }} / 5</strong> average rating</p>
+    {% endif %}
+
+    <div class="row g-4">
+      <div class="col-lg-7">
+        {% for review in reviews %}
+        <article class="border-bottom py-3">
+          <div class="d-flex justify-content-between gap-3">
+            <h3 class="h6 mb-1">{{ review.title }}</h3>
+            <span class="text-nowrap" aria-label="{{ review.rating }} out of 5 stars">{{ review.rating }} / 5</span>
+          </div>
+          <p class="small text-muted mb-2">{{ review.user.get_full_name|default:review.user.username }} · {{ review.created_at|date:"j M Y" }}</p>
+          <p class="mb-0">{{ review.body|linebreaksbr }}</p>
+        </article>
+        {% empty %}
+        <p class="text-muted">No approved reviews yet.</p>
+        {% endfor %}
+      </div>
+
+      <div class="col-lg-5">
+        {% if request.user.is_authenticated %}
+        <h3 class="h5">{% if own_review %}Update your review{% else %}Write a review{% endif %}</h3>
+        {% if own_review and not own_review.is_approved %}<p class="small text-muted">Your review is awaiting approval.</p>{% endif %}
+        {% if review_form %}
+        <form method="post">
+          {% csrf_token %}
+          {% for field in review_form %}
+          <div class="mb-3">
+            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+          </div>
+          {% endfor %}
+          {% for error in review_form.non_field_errors %}<div class="alert alert-danger">{{ error }}</div>{% endfor %}
+          <button type="submit" class="btn-ng">{% if own_review %}Resubmit review{% else %}Submit review{% endif %}</button>
+        </form>
+        {% endif %}
+        {% else %}
+        <p><a href="{% url 'accounts:login' %}?next={{ request.get_full_path|urlencode }}">Sign in</a> to write a review.</p>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  {% if related %}
+  <section class="detail-section">
+    <h2 class="h4 mb-4">You may also like</h2>
+    <div class="row g-3 g-lg-4">
+      {% for p in related %}<div class="col-6 col-lg-3">{% include "partials/product_card.html" with p=p %}</div>{% endfor %}
+    </div>
+  </section>
+  {% endif %}
+</div>
+
+{{ variants_json|json_script:"variants-data" }}
+{% endblock %}
+
+{% block extra_js %}<script src="{% static 'js/product.js' %}"></script>{% endblock %}

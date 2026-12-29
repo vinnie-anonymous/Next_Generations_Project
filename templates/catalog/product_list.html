@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+{% load catalog_tags %}
+
+{% block title %}{{ page_title }} | {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="container">
+    <nav aria-label="Breadcrumb">
+      <ol class="breadcrumb mb-3">
+        <li class="breadcrumb-item"><a href="{% url 'pages:home' %}">Home</a></li>
+        {% for b in breadcrumbs %}
+        <li class="breadcrumb-item{% if forloop.last %} active{% endif %}">{% if b.url and not forloop.last %}<a href="{{ b.url }}">{{ b.name }}</a>{% else %}{{ b.name }}{% endif %}</li>
+        {% endfor %}
+      </ol>
+    </nav>
+    <h1 class="mb-2">{{ page_title }}</h1>
+    {% if category and category.description %}<p class="text-muted mb-0" style="max-width: 60ch;">{{ category.description }}</p>{% endif %}
+  </div>
+</section>
+
+{% if subcategories %}
+<div class="container mb-4">
+  <div class="row g-3">
+    {% for c in subcategories %}
+    <div class="col-6 col-md-4 col-lg">
+      <a class="cat-tile cat-tile-sm" href="{{ c.get_absolute_url }}"><h3>{{ c.name }}</h3></a>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+<div class="container pb-5">
+  <div class="row g-4">
+
+    <!-- Filters: sidebar on desktop, slide-in panel on mobile -->
+    <aside class="col-lg-3">
+      <div class="offcanvas-lg offcanvas-start" tabindex="-1" id="filters" aria-labelledby="filtersLabel">
+        <div class="offcanvas-header">
+          <h5 class="offcanvas-title" id="filtersLabel">Filters</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#filters" aria-label="Close"></button>
+        </div>
+        <div class="offcanvas-body d-block">
+          <div class="filter-group">
+            <h6>Category</h6>
+            <ul class="filter-links">
+              {% for row in category_nav %}
+              <li><a href="{{ row.url }}" class="{% if row.active %}active{% endif %}">{{ row.name }}</a></li>
+              {% endfor %}
+            </ul>
+          </div>
+
+          <form id="filter-form" method="get" action="{{ form_action }}">
+            {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+            {% if category_param %}<input type="hidden" name="category" value="{{ category_param }}">{% endif %}
+
+            {% if sizes %}
+            <div class="filter-group">
+              <h6>Size</h6>
+              <div class="d-flex flex-wrap gap-2">
+                {% for s in sizes %}
+                <div>
+                  <input type="checkbox" class="btn-check" name="size" id="size-{{ forloop.counter }}" value="{{ s }}" {% if s in selected_sizes %}checked{% endif %}>
+                  <label class="chip" for="size-{{ forloop.counter }}">{{ s }}</label>
+                </div>
+                {% endfor %}
+              </div>
+            </div>
+            {% endif %}
+
+            {% if colors %}
+            <div class="filter-group">
+              <h6>Colour</h6>
+              <div class="d-flex flex-wrap gap-2">
+                {% for c in colors %}
+                <div>
+                  <input type="checkbox" class="btn-check" name="color" id="color-{{ forloop.counter }}" value="{{ c }}" {% if c in selected_colors %}checked{% endif %}>
+                  <label class="chip" for="color-{{ forloop.counter }}">{{ c }}</label>
+                </div>
+                {% endfor %}
+              </div>
+            </div>
+            {% endif %}
+
+            {% if brands %}
+            <div class="filter-group">
+              <h6>Brand</h6>
+              {% for b in brands %}
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="brand" id="brand-{{ forloop.counter }}" value="{{ b }}" {% if b in selected_brands %}checked{% endif %}>
+                <label class="form-check-label" for="brand-{{ forloop.counter }}">{{ b }}</label>
+              </div>
+              {% endfor %}
+            </div>
+            {% endif %}
+
+            {% if price_hi %}
+            <div class="filter-group">
+              <h6>Price</h6>
+              <div class="d-flex align-items-center gap-2">
+                <input type="number" class="form-control form-control-sm" name="price_min" min="0" step="1" placeholder="{{ CURRENCY }}{{ price_lo }}" value="{{ price_min|default_if_none:'' }}" aria-label="Minimum price">
+                <span class="text-muted">to</span>
+                <input type="number" class="form-control form-control-sm" name="price_max" min="0" step="1" placeholder="{{ CURRENCY }}{{ price_hi }}" value="{{ price_max|default_if_none:'' }}" aria-label="Maximum price">
+              </div>
+              <div class="form-check mt-3">
+                <input class="form-check-input" type="checkbox" name="on_sale" id="on-sale" value="1" {% if on_sale %}checked{% endif %}>
+                <label class="form-check-label" for="on-sale">On sale only</label>
+              </div>
+            </div>
+            {% endif %}
+
+            <div class="d-grid gap-2">
+              <button type="submit" class="btn-ng">Apply filters</button>
+              {% if active_filter_count %}<a href="{{ clear_url }}" class="btn-ng-outline">Clear all</a>{% endif %}
+            </div>
+          </form>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Results -->
+    <div class="col-lg-9">
+      <div class="d-flex justify-content-between align-items-center gap-3 flex-wrap mb-3">
+        <div class="d-flex align-items-center gap-3">
+          <button class="btn-ng d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#filters" aria-controls="filters">
+            <i class="bi bi-sliders"></i> Filters{% if active_filter_count %} ({{ active_filter_count }}){% endif %}
+          </button>
+          <span class="text-muted small">{{ total }} product{{ total|pluralize }}</span>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <label for="sort" class="small text-muted mb-0">Sort by</label>
+          <select id="sort" name="sort" form="filter-form" class="form-select form-select-sm w-auto">
+            {% for key, label in sort_options %}<option value="{{ key }}" {% if key == sort %}selected{% endif %}>{{ label }}</option>{% endfor %}
+          </select>
+        </div>
+      </div>
+
+      {% if page_obj %}
+      <div class="row g-3 g-lg-4">
+        {% for p in page_obj %}
+        <div class="col-6 col-md-4">{% include "partials/product_card.html" with p=p %}</div>
+        {% endfor %}
+      </div>
+
+      {% if page_obj.paginator.num_pages > 1 %}
+      <nav class="mt-5" aria-label="Pagination">
+        <ul class="pagination justify-content-center flex-wrap">
+          {% if page_obj.has_previous %}
+          <li class="page-item"><a class="page-link" href="?{% qs page=page_obj.previous_page_number %}" aria-label="Previous page"><i class="bi bi-chevron-left"></i></a></li>
+          {% else %}
+          <li class="page-item disabled"><span class="page-link"><i class="bi bi-chevron-left"></i></span></li>
+          {% endif %}
+          {% for link in page_links %}
+            {% if link.gap %}
+            <li class="page-item disabled"><span class="page-link">&hellip;</span></li>
+            {% else %}
+            <li class="page-item{% if link.n == page_obj.number %} active{% endif %}"><a class="page-link" href="?{% qs page=link.n %}">{{ link.n }}</a></li>
+            {% endif %}
+          {% endfor %}
+          {% if page_obj.has_next %}
+          <li class="page-item"><a class="page-link" href="?{% qs page=page_obj.next_page_number %}" aria-label="Next page"><i class="bi bi-chevron-right"></i></a></li>
+          {% else %}
+          <li class="page-item disabled"><span class="page-link"><i class="bi bi-chevron-right"></i></span></li>
+          {% endif %}
+        </ul>
+      </nav>
+      {% endif %}
+
+      {% else %}
+      <div class="empty-state">
+        {% if mode == "search" and not q %}
+          <h2 class="h4">What are you looking for?</h2>
+          <p class="text-muted">Type a product, brand or category in the search bar.</p>
+        {% else %}
+          <h2 class="h4">No products found</h2>
+          <p class="text-muted">Try removing a filter or searching for something else.</p>
+          {% if active_filter_count %}<a href="{{ clear_url }}" class="btn-ng">Clear filters</a>{% else %}<a href="{% url 'catalog:shop' %}" class="btn-ng">Browse all products</a>{% endif %}
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const filterForm = document.getElementById("filter-form");
+  filterForm.querySelectorAll('input[type="checkbox"]').forEach((el) => el.addEventListener("change", () => filterForm.requestSubmit()));
+  document.getElementById("sort").addEventListener("change", () => filterForm.requestSubmit());
+</script>
+{% endblock %}

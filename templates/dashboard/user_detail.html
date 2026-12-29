@@ -1,0 +1,75 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}{{ person.get_full_name|default:person.username }}{% endblock %}
+
+{% block content %}
+<div class="dash-title">
+  <div>
+    <h1>{{ person.get_full_name|default:person.username }}</h1>
+    <div class="form-note mt-1">{{ person.email }}</div>
+  </div>
+  <a class="btn-sm-ng" href="{% url 'dashboard:user_list' %}"><i class="bi bi-arrow-left"></i> All users</a>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-4">
+    <div class="panel">
+      <div class="panel-head"><h2>Account</h2></div>
+      <dl class="kv">
+        <dt>Role</dt><dd>{% if person.is_superuser %}Superuser{% elif person.is_staff %}Staff{% else %}Customer{% endif %}</dd>
+        <dt>Status</dt><dd><span class="status {% if person.is_active %}status-active{% else %}status-hidden{% endif %}">{% if person.is_active %}Active{% else %}Deactivated{% endif %}</span></dd>
+        <dt>Phone</dt><dd>{{ person.profile.phone|default:"-" }}</dd>
+        <dt>Joined</dt><dd>{{ person.date_joined|date:"j M Y" }}</dd>
+        <dt>Last login</dt><dd>{{ person.last_login|date:"j M Y, H:i"|default:"Never" }}</dd>
+        <dt>Orders</dt><dd>{{ order_total }}</dd>
+        <dt>Spent</dt><dd>{{ CURRENCY }}{{ spent|floatformat:2 }}</dd>
+      </dl>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2>Actions</h2></div>
+      {% if can_manage %}
+      <form method="post" action="{% url 'dashboard:user_toggle' person.pk 'active' %}" class="mb-2">{% csrf_token %}
+        <button type="submit" class="btn-sm-ng w-100 justify-content-center {% if person.is_active %}danger{% endif %}">{% if person.is_active %}Deactivate account{% else %}Reactivate account{% endif %}</button>
+      </form>
+      {% if request.user.is_superuser %}
+      <form method="post" action="{% url 'dashboard:user_toggle' person.pk 'staff' %}">{% csrf_token %}
+        <button type="submit" class="btn-sm-ng w-100 justify-content-center">{% if person.is_staff %}Remove staff access{% else %}Give staff access{% endif %}</button>
+      </form>
+      {% endif %}
+      <p class="form-note mt-3 mb-0">Deactivated customers can't log in, but their orders are kept.</p>
+      {% else %}
+      <p class="form-note mb-0">{% if person.pk == request.user.pk %}This is your own account.{% elif person.is_superuser %}Superuser accounts can't be changed here.{% else %}Only a superuser can change staff accounts.{% endif %}</p>
+      {% endif %}
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2>Saved addresses</h2></div>
+      {% for a in addresses %}
+      <address class="small mb-3" style="font-style: normal;"><strong>{{ a.full_name }}</strong>{% if a.is_default %} <span class="tag-default">Default</span>{% endif %}<br>{{ a.line1 }}{% if a.line2 %}, {{ a.line2 }}{% endif %}<br>{{ a.city }}{% if a.region %}, {{ a.region }}{% endif %}, {{ a.country }}<br>{{ a.phone }}</address>
+      {% empty %}<p class="form-note mb-0">No saved addresses.</p>{% endfor %}
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="panel panel-flush">
+      <div class="panel-head"><h2>Recent orders</h2></div>
+      <div class="table-responsive">
+        <table class="table table-dash">
+          <thead><tr><th>Order</th><th>Date</th><th>Status</th><th class="num">Total</th></tr></thead>
+          <tbody>
+            {% for order in recent_orders %}
+            <tr>
+              <td><a href="{% url 'dashboard:order_detail' order.number %}">{{ order.number }}</a></td>
+              <td>{{ order.created_at|date:"j M Y" }}</td>
+              <td><span class="status status-{{ order.status }}">{{ order.get_status_display }}</span></td>
+              <td class="num">{{ CURRENCY }}{{ order.total }}</td>
+            </tr>
+            {% empty %}<tr><td colspan="4" class="empty-row">No orders yet.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

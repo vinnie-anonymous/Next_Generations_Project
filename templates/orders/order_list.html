@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}My orders | {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <h1 class="mb-4">My account</h1>
+  <div class="row g-4">
+    <div class="col-lg-3">{% include "accounts/_nav.html" %}</div>
+    <div class="col-lg-9">
+      <h2 class="h5 mb-4">My orders</h2>
+      {% for order in page_obj %}
+      <div class="order-card">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+          <div>
+            <div class="fw-bold">{{ order.number }}</div>
+            <div class="text-muted small">Placed {{ order.created_at|date:"j F Y" }}</div>
+          </div>
+          <span class="status status-{{ order.status }}">{{ order.get_status_display }}</span>
+        </div>
+        <p class="text-muted small mb-3">
+          {% with items=order.items.all %}
+          {% for item in items|slice:":2" %}{{ item.name }} x{{ item.quantity }}{% if not forloop.last %}, {% endif %}{% endfor %}{% if items|length > 2 %} and {{ items|length|add:"-2" }} more{% endif %}
+          {% endwith %}
+        </p>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <strong>{{ CURRENCY }}{{ order.total|floatformat:2 }}</strong>
+          <a href="{{ order.get_absolute_url }}" class="btn-ng-outline">Track order</a>
+        </div>
+      </div>
+      {% empty %}
+      <div class="empty-state">
+        <i class="bi bi-box-seam fs-1"></i>
+        <h2 class="h4 mt-2">No orders yet</h2>
+        <p class="text-muted">When you place an order, you can follow it here.</p>
+        <a href="{% url 'catalog:shop' %}" class="btn-ng">Start shopping</a>
+      </div>
+      {% endfor %}
+
+      {% if page_obj.paginator.num_pages > 1 %}
+      <nav class="d-flex justify-content-between mt-4" aria-label="Pagination">
+        {% if page_obj.has_previous %}<a class="btn-ng-outline" href="?page={{ page_obj.previous_page_number }}">Newer</a>{% else %}<span></span>{% endif %}
+        {% if page_obj.has_next %}<a class="btn-ng-outline" href="?page={{ page_obj.next_page_number }}">Older</a>{% endif %}
+      </nav>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

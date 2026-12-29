@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Terms and privacy | {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+{% include "partials/page_head.html" with title="Terms and privacy" intro="How our shop works, how we look after your information, and our returns and shipping policies." %}
+
+<div class="container pb-5">
+  <div class="row g-4 g-lg-5">
+    <div class="col-lg-3">
+      <nav class="toc" aria-label="On this page">
+        <a href="#terms">Terms of use</a>
+        <a href="#privacy">Privacy policy</a>
+        <a href="#returns">Returns and refunds</a>
+        <a href="#shipping">Shipping and delivery</a>
+      </nav>
+    </div>
+
+    <div class="col-lg-9 prose policy">
+      <section id="terms">
+        <h2>Terms of use</h2>
+        <p>By using this website and placing an order you agree to these terms. If you do not agree, please do not use the site.</p>
+        <h3>Your account</h3>
+        <p>You are responsible for keeping your password private and for the details on your account being accurate. Tell us straight away if you think someone else has used your account.</p>
+        <h3>Orders and prices</h3>
+        <p>Placing an order is an offer to buy. We confirm it by moving it to the Confirmed status, and we may cancel an order if an item turns out to be unavailable or a price was shown incorrectly. If that happens we will tell you and refund anything you have paid.</p>
+        <p>Prices are shown in {{ CURRENCY }}. Delivery costs are added at checkout and shown before you place your order. Product photos are there to help you choose, and colours may look slightly different on your screen.</p>
+        <h3>Using the site</h3>
+        <p>Please use the site lawfully and do not try to disrupt it or access areas that are not meant for you. All content on the site, including text, images and the {{ SITE_NAME }} name, belongs to us or our partners.</p>
+        <h3>Liability and changes</h3>
+        <p>We take care to keep the site accurate and available, but we cannot promise it will always be free of errors or interruptions. Nothing in these terms limits your legal rights as a consumer. We may update these terms from time to time, and the version on this page is the one that applies.</p>
+      </section>
+
+      <section id="privacy">
+        <h2>Privacy policy</h2>
+        <h3>What we collect</h3>
+        <p>We collect the details you give us: your name, email address, phone number and delivery addresses when you create an account or place an order, the contents and status of your orders, messages you send through the contact form, and your email address if you join our newsletter.</p>
+        <h3>How we use it</h3>
+        <p>We use your information to process and deliver orders, to look after your account, to answer your questions, and to send our newsletter if you have subscribed. We do not sell your personal information.</p>
+        <h3>Who we share it with</h3>
+        <p>We share only what is needed with the people who help us complete your order, such as delivery partners and payment providers. We never store your card number or security code.</p>
+        <h3>Cookies</h3>
+        <p>We use a small number of essential cookies to keep you logged in, remember what is in your cart and protect our forms from misuse. We do not use advertising cookies. Our pages also load fonts, icons and scripts from third-party content delivery networks, which may receive your IP address when they do.</p>
+        <h3>Your choices</h3>
+        <p>You can edit your details and remove saved addresses from your profile at any time. Every newsletter email includes an unsubscribe link. To ask us to delete your account or the information we hold about you, <a href="{% url 'pages:contact' %}">contact us</a>. We keep order records for as long as we need them for accounting and legal reasons.</p>
+      </section>
+
+      <section id="returns">
+        <h2>Returns and refunds</h2>
+        <p>If you are not happy with something, you can return it within 30 days of delivery. This applies to sale items too.</p>
+        <h3>What can be returned</h3>
+        <p>Items must be unworn, unwashed, with their tags attached and in their original packaging. For watches, please keep any protective film and all straps and accessories that came in the box.</p>
+        <h3>How to return an item</h3>
+        <p><a href="{% url 'pages:contact' %}">Contact us</a> with your order number and the items you want to send back. We will reply with the return instructions.</p>
+        <h3>Refunds</h3>
+        <p>Once we receive and check your return, we refund you within 7 to 10 days. Card payments are refunded to the card you paid with. For cash on delivery orders, we will agree a refund method with you.</p>
+        <h3>Faulty or wrong items</h3>
+        <p>If something arrives damaged, faulty or not what you ordered, contact us within 30 days of delivery and we will put it right at no cost to you.</p>
+      </section>
+
+      <section id="shipping">
+        <h2>Shipping and delivery</h2>
+        <div class="table-responsive">
+          <table class="table policy-table">
+            <thead><tr><th scope="col">Method</th><th scope="col">Delivery time</th><th scope="col">Cost</th></tr></thead>
+            <tbody>
+              {% for m in shipping_methods %}
+              <tr>
+                <th scope="row">{{ m.label }}</th>
+                <td>{{ m.days }}</td>
+                <td>{{ CURRENCY }}{{ m.price|floatformat:2 }}{% if m.key == "standard" %}, free on orders of {{ CURRENCY }}{{ FREE_SHIPPING_THRESHOLD }} or more{% endif %}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <p>Delivery times start when your order is confirmed. You will see an estimated delivery date once you have placed your order, and you can follow its progress from My orders.</p>
+        <p>Please check your delivery address carefully before you pay. If a delivery cannot be completed because the address is wrong or nobody is available to receive it, we will contact you to arrange another attempt.</p>
+      </section>
+    </div>
+  </div>
+</div>
+{% endblock %}

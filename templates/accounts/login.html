@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Log in | {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <h1 class="h3 mb-1">Log in</h1>
+    <p class="text-muted mb-4">Welcome back. Enter your details to continue.</p>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}">
+      {% include "partials/form_errors.html" %}
+      {% include "partials/form_field.html" with field=form.username %}
+      {% include "partials/form_field.html" with field=form.password %}
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        {% include "partials/form_field.html" with field=form.remember_me %}
+        <a class="small" href="{% url 'accounts:password_reset' %}">Forgot password?</a>
+      </div>
+      <button type="submit" class="btn-ng w-100">Log in</button>
+    </form>
+
+    <p class="text-center text-muted small mt-4 mb-0">
+      New here? <a href="{% url 'accounts:signup' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Create an account</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

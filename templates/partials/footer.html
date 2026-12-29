@@ -1,0 +1,46 @@
+<footer class="ng-footer">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <div class="brand mb-3">{{ SITE_NAME }}</div>
+        <p class="mb-3" style="max-width: 32ch;">Clothing, shoes, watches and accessories, made to be worn every day.</p>
+        <p class="mb-0 small"><a href="mailto:{{ STORE.email }}">{{ STORE.email }}</a><br>{{ STORE.phone }}</p>
+      </div>
+      <div class="col-6 col-lg-2">
+        <h6>Shop</h6>
+        <ul>
+          <li><a href="/clothing/">Clothing</a></li>
+          <li><a href="/shoes/">Shoes</a></li>
+          <li><a href="/watches/">Watches</a></li>
+          <li><a href="/accessories/">Accessories</a></li>
+        </ul>
+      </div>
+      <div class="col-6 col-lg-2">
+        <h6>Help</h6>
+        <ul>
+          <li><a href="{% url 'pages:faq' %}">FAQ</a></li>
+          <li><a href="{% url 'pages:contact' %}">Contact us</a></li>
+          <li><a href="{% url 'pages:terms' %}">Terms and privacy</a></li>
+          <li><a href="{% url 'orders:list' %}">Track an order</a></li>
+        </ul>
+      </div>
+      <div class="col-6 col-lg-2">
+        <h6>Company</h6>
+        <ul>
+          <li><a href="{% url 'pages:about' %}">About us</a></li>
+          <li><a href="{% url 'accounts:login' %}">Log in</a></li>
+          <li><a href="{% url 'accounts:signup' %}">Create account</a></li>
+        </ul>
+      </div>
+      <div class="col-6 col-lg-2">
+        <h6>Follow</h6>
+        <div class="d-flex gap-3 fs-5">
+          <a href="#" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
+          <a href="#" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
+          <a href="#" aria-label="X"><i class="bi bi-twitter-x"></i></a>
+        </div>
+      </div>
+    </div>
+    <div class="legal">&copy; {% now "Y" %} {{ SITE_NAME }}. All rights reserved.</div>
+  </div>
+</footer>

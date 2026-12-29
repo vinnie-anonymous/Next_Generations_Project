@@ -1,0 +1,24 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}{% if category %}Edit {{ category.name }}{% else %}Add category{% endif %}{% endblock %}
+
+{% block content %}
+<div class="dash-title">
+  <h1>{% if category %}Edit category{% else %}Add category{% endif %}</h1>
+  <a class="btn-sm-ng" href="{% url 'dashboard:category_list' %}"><i class="bi bi-arrow-left"></i> Back</a>
+</div>
+<form method="post" class="panel" style="max-width: 640px;" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+  {% include "partials/form_field.html" with field=form.name %}
+  {% include "partials/form_field.html" with field=form.parent %}
+  {% include "partials/form_field.html" with field=form.description %}
+  {% include "partials/form_field.html" with field=form.sort_order %}
+  {% include "partials/form_field.html" with field=form.is_active %}
+  {% if category %}<p class="form-note">The web address ({{ category.slug }}) stays the same when you rename a category, so existing links keep working.</p>{% endif %}
+  <div class="d-flex gap-2 mt-3">
+    <button type="submit" class="btn-ng">Save category</button>
+    <a class="btn-ng-outline" href="{% url 'dashboard:category_list' %}">Cancel</a>
+  </div>
+</form>
+{% endblock %}
